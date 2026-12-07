@@ -8,7 +8,6 @@ import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:screen_brightness/screen_brightness.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 
@@ -23,7 +22,6 @@ import "../document_extractor_service.dart";
 
 // Singleton accessor instances to avoid repeated instantiation.
 final _battery = Battery();
-final _screenBrightness = ScreenBrightness();
 final _wifi = NetworkInfo();
 
 /// Every tool the app can offer, offline ones first.
@@ -119,20 +117,6 @@ List<Tool> _coreTools(
             return 'Battery: ${level}% — $stateLabel';
           } catch (e) {
             return 'Error reading battery: $e';
-          }
-        },
-      ),
-      Tool(
-        name: 'screen_brightness',
-        description: 'Report the current system screen brightness as a "0.0–1.0" '
-            'value; 1.0 is full brightness.',
-        run: (_) async {
-          try {
-            final brightness = await _screenBrightness.system;
-            return 'Screen brightness: ${(brightness * 100).toStringAsFixed(0)}% '
-                '(${brightness.toStringAsFixed(2)} of 1.0)';
-          } catch (e) {
-            return 'Error reading brightness: $e';
           }
         },
       ),
