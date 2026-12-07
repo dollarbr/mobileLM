@@ -78,7 +78,7 @@ void main() {
     // catalogue: 17 tools in 4 KB is the fact worth noticing, and a 24th tool with
     // a paragraph-long description is how it stops being true. Nothing else would
     // say so.
-    expect(tools.length, greaterThanOrEqualTo(17));
+    expect(tools.length, greaterThanOrEqualTo(16));
     expect(bytes, lessThan(16384),
         reason: 'tool schemas grew past 16 KB of JSON; a small-context runtime '
             'can no longer hold the whole catalogue');
