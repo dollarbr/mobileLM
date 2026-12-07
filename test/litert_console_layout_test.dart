@@ -143,10 +143,7 @@ void main() {
     // down or because it is broken.
     expect(find.text('run — server is off'), findsOneWidget);
     final button = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('run — server is off'),
-        matching: find.byType(FilledButton),
-      ),
+      find.byType(FilledButton),
     );
     expect(button.onPressed, isNotNull);
   });
