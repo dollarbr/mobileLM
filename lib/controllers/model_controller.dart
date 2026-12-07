@@ -440,8 +440,15 @@ class ModelController extends GetxController {
     }
 
     // Remove any imported or custom models whose file is no longer on disk.
+    // A model that is currently downloading still has no final file on disk, so
+    // it must not be treated as stale — otherwise a refresh (lifecycle, timer,
+    // reconcile) during the download wipes it from the list and the user can
+    // only watch progress in the notification.
+    final activeDownloads = Get.find<DownloadService>().activeDownloads;
     bool isStaleImport(AiModel m) =>
-        (m.isImported || m.isCustom) && !files.contains(m.filename);
+        (m.isImported || m.isCustom) &&
+        !files.contains(m.filename) &&
+        !activeDownloads.containsKey(m.filename);
     availableModels.removeWhere(isStaleImport);
     if (customModels.any(isStaleImport)) {
       customModels.removeWhere(isStaleImport);

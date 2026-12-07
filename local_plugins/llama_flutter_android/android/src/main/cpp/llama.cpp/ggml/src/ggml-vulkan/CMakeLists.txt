@@ -11,16 +11,11 @@ find_package(Vulkan COMPONENTS glslc REQUIRED)
 if (DEFINED ENV{VULKAN_SDK})
     list(APPEND CMAKE_PREFIX_PATH "$ENV{VULKAN_SDK}")
 endif()
-# A versao upstream tornou isto REQUIRED em todo host. No Android o SDK Vulkan
-# nao traz os headers SPIRV, e o build do plugin ja avisava e seguia
-# (`if (NOT ANDROID)` no vendor antigo). Tornar obrigatorio quebrou
-# `assembleDebug` inteiro — nao o backend, o configure — e o A72 medido usa
-# Vulkan. Este e o unico lugar do re-sync que diverge do upstream, e a diferenca
-# e esta: no Android volta a ser um aviso.
-if (NOT ANDROID)
-    find_package(SPIRV-Headers CONFIG REQUIRED)
-elseif (NOT DEFINED Vulkan_INCLUDE_DIR)
-    message(WARNING "SPIRV-Headers not found; GPU backend may miss headers on Android")
+find_package(SPIRV-Headers CONFIG REQUIRED)
+
+if (GGML_VULKAN_SPIRV_INCLUDE_DIR)
+    set_property(TARGET SPIRV-Headers::SPIRV-Headers PROPERTY
+        INTERFACE_INCLUDE_DIRECTORIES "${GGML_VULKAN_SPIRV_INCLUDE_DIR}")
 endif()
 
 if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
@@ -76,6 +71,7 @@ if (Vulkan_FOUND)
                              ggml-vulkan-push-constants.h
                              ggml-vulkan-common.h
                              ggml-vulkan-buffers.cpp
+                             ggml-vulkan-comm.cpp
                              ggml-vulkan-debug.cpp
                             )
 
@@ -106,6 +102,12 @@ if (Vulkan_FOUND)
     )
 
     test_shader_extension_support(
+        "GL_EXT_cooperative_matrix_maintenance1"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/coopmat_maintenance1.comp"
+        "GGML_VULKAN_COOPMAT_MAINTENANCE1_GLSLC_SUPPORT"
+    )
+
+    test_shader_extension_support(
         "GL_EXT_integer_dot_product"
         "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/integer_dot.comp"
         "GGML_VULKAN_INTEGER_DOT_GLSLC_SUPPORT"
@@ -129,7 +131,7 @@ if (Vulkan_FOUND)
         "GGML_VULKAN_FLOAT_E4M3_GLSLC_SUPPORT"
     )
 
-    target_link_libraries(ggml-vulkan PRIVATE Vulkan::Vulkan)
+    target_link_libraries(ggml-vulkan PRIVATE Vulkan::Vulkan SPIRV-Headers::SPIRV-Headers)
     target_include_directories(ggml-vulkan PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
     # Workaround to the "can't dereference invalidated vector iterator" bug in clang-cl debug build

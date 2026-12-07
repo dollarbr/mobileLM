@@ -64,6 +64,7 @@ endforeach()
 # dev machine and on a CI runner, with nothing to apt-install first.
 set(VULKAN_HEADERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/vulkan-headers)
 set(Vulkan_INCLUDE_DIR ${VULKAN_HEADERS_DIR} CACHE PATH "Khronos headers for the Vulkan backend")
+set(GGML_VULKAN_SPIRV_INCLUDE_DIR ${VULKAN_HEADERS_DIR} CACHE PATH "SPIRV headers for the Vulkan backend")
 
 # Compile the shaders with the NDK's own glslc rather than whatever the host
 # happens to have. find_package(Vulkan COMPONENTS glslc REQUIRED) hard-fails when
@@ -88,7 +89,7 @@ endif()
 # llama.cpp's ggml-vulkan CMake cross-compiles vulkan-shaders-gen for the host on
 # its own, so this needs no toolchain patching -- unlike the llama.rn route, which
 # has to rename every ggml_* symbol to lm_ggml_*.
-set(GGML_VULKAN ON CACHE BOOL "Enable Vulkan GPU backend")
+set(GGML_VULKAN OFF CACHE BOOL "Enable Vulkan GPU backend")
 set(GGML_OPENMP OFF CACHE BOOL "Disable OpenMP to avoid packaging libomp.so" FORCE)
 set(GGML_STATIC OFF CACHE BOOL "Build as shared library")
 set(BUILD_SHARED_LIBS ON CACHE BOOL "Build shared libraries")
@@ -125,12 +126,18 @@ set(MTMD_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/llama.cpp/tools/mtmd)
 
 file(GLOB MTMD_MODEL_SOURCES ${MTMD_DIR}/models/*.cpp)
 
-add_library(mtmd STATIC
+file(GLOB MTMD_CORE_SOURCES
     ${MTMD_DIR}/mtmd.cpp
     ${MTMD_DIR}/mtmd-audio.cpp
+    ${MTMD_DIR}/mtmd-graph.cpp
     ${MTMD_DIR}/mtmd-image.cpp
+    ${MTMD_DIR}/mtmd-model.cpp
+    ${MTMD_DIR}/mtmd-subcontext.cpp
     ${MTMD_DIR}/mtmd-helper.cpp
-    ${MTMD_DIR}/clip.cpp
+)
+
+add_library(mtmd STATIC
+    ${MTMD_CORE_SOURCES}
     ${MTMD_MODEL_SOURCES}
 )
 
