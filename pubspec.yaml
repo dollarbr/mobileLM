@@ -54,7 +54,7 @@ dependencies:
   flutter_litert_lm:
     path: local_plugins/flutter_litert_lm
   gal: ^2.3.3
-  syncfusion_flutter_pdf: ^33.2.6
+  syncfusion_flutter_pdf: ^28.1.0
   speech_to_text: 7.3.0
   firebase_crashlytics: ^4.3.10
   package_info_plus: ^9.0.1
