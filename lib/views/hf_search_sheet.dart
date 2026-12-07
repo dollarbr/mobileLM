@@ -854,7 +854,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
     required ValueChanged<double?> onChanged,
   }) {
     return DropdownButtonFormField<double?>(
-      initialValue: value,
+      value: value,
       isExpanded: true,
       decoration: InputDecoration(
         labelText: hint,

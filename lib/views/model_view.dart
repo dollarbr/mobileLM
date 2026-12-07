@@ -2167,7 +2167,7 @@ class ModelView extends GetView<ModelController> {
                         Expanded(
                           child: DropdownButtonFormField<int>(
                             key: ValueKey(selected),
-                            initialValue: selected >= 0 ? selected : null,
+                            value: selected >= 0 ? selected : null,
                             decoration: InputDecoration(
                               labelText: 'mv_saved_provider'.tr,
                               prefixIcon: Icon(Icons.bookmarks_outlined),
@@ -4403,7 +4403,7 @@ class _VisionToggle extends StatelessWidget {
             Switch(
               value: value,
               onChanged: onChanged,
-              activeThumbColor: AppColors.secondary,
+              activeColor: AppColors.secondary,
               activeTrackColor: AppColors.secondary.withValues(alpha: 0.3),
               inactiveThumbColor:
                   isDark ? AppColors.textMuted : const Color(0xFF94A3B8),
