@@ -7,7 +7,6 @@ import 'package:get/get.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:light_sensor/light_sensor.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:share_plus/share_plus.dart';
@@ -26,7 +25,6 @@ import "../document_extractor_service.dart";
 final _battery = Battery();
 final _screenBrightness = ScreenBrightness();
 final _wifi = NetworkInfo();
-final _lightSensor = LightSensor();
 
 /// Every tool the app can offer, offline ones first.
 ///
@@ -152,24 +150,6 @@ List<Tool> _coreTools(
             return 'Wi-Fi connected — SSID: ${ssid ?? "?"}, IP: ${ip ?? "?"}';
           } catch (e) {
             return 'Error reading Wi-Fi status: $e';
-          }
-        },
-      ),
-      Tool(
-        name: 'ambient_light',
-        description: 'Report the current ambient light level in lux using the '
-            'device light sensor (returns 0 if unavailable).',
-        run: (_) async {
-          try {
-            final hasSensor = await LightSensor.hasSensor();
-            if (!hasSensor) return 'No light sensor on this device.';
-            final lux = await LightSensor.luxStream().firstWhere(
-              (v) => v > 0,
-              orElse: () => 0,
-            );
-            return 'Ambient light: $lux lux';
-          } catch (e) {
-            return 'Ambient light sensor unavailable: $e';
           }
         },
       ),

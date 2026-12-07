@@ -37,7 +37,6 @@ dependencies:
   # Device sensors / status
   battery_plus: ^5.0.0
   screen_brightness: ^2.0.0
-  light_sensor: ^3.0.2
   # Image Support
   image_picker: ^1.2.0
   share_plus: ^10.0.0
